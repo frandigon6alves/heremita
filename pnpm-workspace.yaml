@@ -15,11 +15,11 @@ allowBuilds:
 # Versions shared by more than one workspace are declared once here and
 # referenced from each package.json as "catalog:".
 catalog:
-  '@types/node': ^24.19.2
+  '@types/node': ^24.19.4
   '@types/pg': ^8.23.1
   # The API's driver; the web e2e global setup recreates the e2e database with it.
   pg: ^8.23.1
   # 7.0 ships no compiler API: `nest build` and typescript-eslint refuse it.
   typescript: 6.0.3
-  vitest: 5.1.1
+  vitest: 5.1.2
   zod: ^4.6.7
