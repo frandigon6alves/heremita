@@ -136,6 +136,8 @@ interface HostState {
   breaker: CircuitBreaker;
   gate: ConnectionGate;
   pausedUntil: number;
+  /** Why the host is paused: a 403 is a refusal no wait fixes; a 429 is a throttle. */
+  pauseReason: 'refused' | 'throttled';
 }
 
 /** What one attempt produced: an answer to hand back, or a failure that may be retried. */
@@ -181,6 +183,7 @@ export class OutboundClient {
         breaker: new CircuitBreaker(BREAKER, this.clock),
         gate: new ConnectionGate(policy.maxConnections),
         pausedUntil: 0,
+        pauseReason: 'throttled',
       };
     };
     this.hosts = { photon: state('photon'), nominatim: state('nominatim'), osrm: state('osrm') };
@@ -299,7 +302,9 @@ export class OutboundClient {
     const { policy } = host;
     const pausedMs = host.pausedUntil - this.now();
     if (pausedMs > 0) {
-      throw this.rateLimited(policy, 'host paused after a refusal', pausedMs);
+      throw host.pauseReason === 'refused'
+        ? this.refused(policy)
+        : this.rateLimited(policy, 'host paused after a 429', pausedMs);
     }
     if (host.breaker.state === 'open') {
       throw this.circuitOpen(host);
@@ -378,6 +383,7 @@ export class OutboundClient {
     );
     if (status === 403) {
       host.pausedUntil = this.now() + PAUSE_ON_403_MS;
+      host.pauseReason = 'refused';
       this.logger.error(
         `Upstream ${policy.provider} answered 403: User-Agent or Referer blocked; host paused for 1 h`,
       );
@@ -385,13 +391,14 @@ export class OutboundClient {
         kind: 'failure',
         hostFault: false,
         retry: false,
-        error: this.rateLimited(policy, 'refused with 403', PAUSE_ON_403_MS),
+        error: this.refused(policy),
       };
     }
     if (status === 429) {
       if (policy.pauseOn429Ms !== undefined) {
         const pauseMs = Math.max(policy.pauseOn429Ms, (retryAfterSeconds ?? 0) * SECOND);
         host.pausedUntil = this.now() + pauseMs;
+        host.pauseReason = 'throttled';
         this.logger.warn(`Upstream ${policy.provider} answered 429; host paused for ${pauseMs} ms`);
         return {
           kind: 'failure',
@@ -422,6 +429,18 @@ export class OutboundClient {
       };
     }
     return { kind: 'answer', response: { status, body } };
+  }
+
+  /**
+   * A 403 (now or during its pause) is not "busy": waiting a moment never
+   * helps, so callers get `unavailable` instead of a `Retry-After` of an hour.
+   */
+  private refused(policy: HostPolicy): ProviderError {
+    return new ProviderError(
+      policy.provider,
+      'unavailable',
+      `${policy.provider} refused us with 403 (User-Agent or Referer blocked)`,
+    );
   }
 
   private rateLimited(

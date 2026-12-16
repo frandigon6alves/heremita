@@ -420,13 +420,16 @@ describe('OutboundClient pauses', () => {
     stub.queue.push(answer(403));
     const outbound = client();
 
-    await failure(outbound.get({ host: 'photon', url: stub.url('/api/?q=a') }));
+    const first = await failure(outbound.get({ host: 'photon', url: stub.url('/api/?q=a') }));
     clock.advance(3_599_000);
     const during = await failure(outbound.get({ host: 'photon', url: stub.url('/api/?q=b') }));
     clock.advance(1_000);
     await outbound.get({ host: 'photon', url: stub.url('/api/?q=c') });
 
-    expect(during.kind).toBe('rate_limited');
+    // A refusal is not "busy": no Retry-After of an hour for the client.
+    expect(first.kind).toBe('unavailable');
+    expect(first.retryAfterSeconds).toBeUndefined();
+    expect(during.kind).toBe('unavailable');
     expect(stub.requests).toHaveLength(2);
     expect(logger.errors).toHaveLength(1);
     expect(logger.errors[0]).toMatch(/403/);

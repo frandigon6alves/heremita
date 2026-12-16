@@ -133,10 +133,10 @@ export const PROVIDER_ERROR_KINDS = [
   'unroutable_stop',
   /** OSRM `TooBig`. */
   'too_many_stops',
-  /** 429/403, a paused host, or no token from the host's bucket in time. */
+  /** 429, a host paused after a 429, or no token from the host's bucket in time. */
   'rate_limited',
   'timeout',
-  /** Network error, 5xx, or open circuit. */
+  /** Network error, 5xx, open circuit, or a 403 refusal (and its pause). */
   'unavailable',
   /** A success body that fails the upstream schema. */
   'bad_response',
