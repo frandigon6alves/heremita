@@ -21,7 +21,7 @@ describe('AboutContent', () => {
   it('credits_every_map_search_and_routing_service', () => {
     renderWithIntl(<AboutContent contactEmail={OPERATOR} />);
 
-    for (const name of ['OpenFreeMap', 'VersaTiles', 'OSRM', 'Photon', 'Nominatim', 'Lucide']) {
+    for (const name of ['OpenFreeMap', 'VersaTiles', 'OSRM', 'LocationIQ', 'Nominatim', 'Lucide']) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
     expect(screen.getByRole('link', { name: 'OSRM' }).closest('li')).toHaveTextContent(

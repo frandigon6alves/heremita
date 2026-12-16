@@ -10,7 +10,7 @@
       "osm": "Map data © <link>OpenStreetMap contributors</link>, available under the Open Database License (ODbL). Something wrong or missing? <fix>Fix the map</fix>.",
       "tiles": "Base map: <link>OpenFreeMap</link>, with <fallback>VersaTiles</fallback> when it cannot be reached.",
       "routing": "Routes: <link>OSRM</link> on the routing servers of FOSSGIS e.V.",
-      "search": "Place search: <link>Photon</link> by komoot.",
+      "search": "Place search: <link>LocationIQ</link>, on OpenStreetMap data.",
       "nominatim": "Extra search results and place details: <link>Nominatim</link> by the OpenStreetMap Foundation, only when this installation turns it on.",
       "icons": "Icons adapted from <link>Lucide</link> (ISC licence)."
     }
@@ -32,8 +32,8 @@
     "recipients": {
       "heading": "Who else receives data",
       "intro": "Searches and routes go through our server, which forwards only what each service needs: never your name, e-mail or account. These services see our server's address, not yours. Each one has its own privacy policy.",
-      "search": "<link>Photon</link> (komoot) receives the text you search for, the map position results are sorted by, and the point you tap to see what is there.",
-      "nominatim": "<link>Nominatim</link> (OpenStreetMap Foundation), only when this installation turns it on, receives searches Photon could not answer and the map identifiers of places you save.",
+      "search": "<link>LocationIQ</link> receives the text you search for, the map position results are sorted by, the point you tap to see what is there, and the map identifiers of places you save.",
+      "nominatim": "<link>Nominatim</link> (OpenStreetMap Foundation), only when this installation turns it on, receives searches the place search could not answer and the map identifiers of places you save.",
       "routing": "<link>OSRM routing</link> (FOSSGIS e.V.) receives the coordinates of a day's stops to calculate its route, and keeps requests in its server logs.",
       "tiles": "<link>OpenFreeMap</link>, and <fallback>VersaTiles</fallback> when it cannot be reached, send map images straight to your browser, so they see your IP address and the area of the map you look at.",
       "handoff": "Google Maps and Apple Maps receive the start and end of a leg only when you open directions there.",

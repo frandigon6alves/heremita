@@ -18,7 +18,9 @@ describe('PrivacyContent', () => {
     renderWithIntl(<PrivacyContent contactEmail={OPERATOR} />);
 
     const recipients = section('Who else receives data');
-    expect(within(recipients).getByText(/komoot/)).toHaveTextContent('text you search for');
+    expect(
+      within(recipients).getByRole('link', { name: 'LocationIQ' }).closest('li'),
+    ).toHaveTextContent('text you search for');
     expect(within(recipients).getByText(/OpenStreetMap Foundation/)).toBeInTheDocument();
     expect(within(recipients).getByText(/FOSSGIS e\.V\./)).toHaveTextContent('coordinates');
     expect(
@@ -62,6 +64,6 @@ describe('PrivacyContent', () => {
     renderWithIntl(<PrivacyContent contactEmail={null} />, { locale: 'pt-BR' });
 
     expect(screen.getByRole('heading', { level: 1, name: 'Privacidade' })).toBeInTheDocument();
-    expect(section('Quem mais recebe dados')).toHaveTextContent('komoot');
+    expect(section('Quem mais recebe dados')).toHaveTextContent('LocationIQ');
   });
 });

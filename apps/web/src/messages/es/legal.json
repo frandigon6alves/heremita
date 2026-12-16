@@ -10,7 +10,7 @@
       "osm": "Datos del mapa © <link>colaboradores de OpenStreetMap</link>, disponibles bajo la Open Database License (ODbL). ¿Falta algo o hay un error? <fix>Corrige el mapa</fix>.",
       "tiles": "Mapa base: <link>OpenFreeMap</link>, con <fallback>VersaTiles</fallback> cuando no responde.",
       "routing": "Rutas: <link>OSRM</link> en los servidores de rutas de FOSSGIS e.V.",
-      "search": "Búsqueda de lugares: <link>Photon</link>, de komoot.",
+      "search": "Búsqueda de lugares: <link>LocationIQ</link>, con datos de OpenStreetMap.",
       "nominatim": "Resultados de búsqueda adicionales y detalles de lugares: <link>Nominatim</link>, de la OpenStreetMap Foundation, solo cuando esta instalación lo activa.",
       "icons": "Iconos adaptados de <link>Lucide</link> (licencia ISC)."
     }
@@ -32,8 +32,8 @@
     "recipients": {
       "heading": "Quién más recibe datos",
       "intro": "Las búsquedas y las rutas pasan por nuestro servidor, que solo reenvía lo que cada servicio necesita: nunca tu nombre, tu correo ni tu cuenta. Estos servicios ven la dirección de nuestro servidor, no la tuya. Cada uno tiene su propia política de privacidad.",
-      "search": "<link>Photon</link> (komoot) recibe el texto que buscas, la posición del mapa con la que se ordenan los resultados y el punto que tocas para ver qué hay ahí.",
-      "nominatim": "<link>Nominatim</link> (OpenStreetMap Foundation), solo cuando esta instalación lo activa, recibe las búsquedas que Photon no pudo responder y los identificadores de mapa de los lugares que guardas.",
+      "search": "<link>LocationIQ</link> recibe el texto que buscas, la posición del mapa con la que se ordenan los resultados, el punto que tocas para ver qué hay ahí y los identificadores de mapa de los lugares que guardas.",
+      "nominatim": "<link>Nominatim</link> (OpenStreetMap Foundation), solo cuando esta instalación lo activa, recibe las búsquedas que la búsqueda de lugares no pudo responder y los identificadores de mapa de los lugares que guardas.",
       "routing": "<link>Las rutas de OSRM</link> (FOSSGIS e.V.) reciben las coordenadas de las paradas de un día para calcular su ruta y guardan las solicitudes en los registros de sus servidores.",
       "tiles": "<link>OpenFreeMap</link>, y <fallback>VersaTiles</fallback> cuando no responde, envían las imágenes del mapa directamente a tu navegador, por lo que ven tu dirección IP y la zona del mapa que miras.",
       "handoff": "Google Maps y Apple Maps reciben el inicio y el final de un tramo solo cuando abres allí cómo llegar.",

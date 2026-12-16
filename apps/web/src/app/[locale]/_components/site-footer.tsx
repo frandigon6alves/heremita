@@ -45,6 +45,12 @@ export async function SiteFooter() {
           </li>
         </ul>
       </nav>
+      {/* LocationIQ free plan: a prominent link in exactly this wording (not translated). */}
+      <p className={styles.tagline}>
+        <a className={styles.link} href="https://locationiq.com">
+          Search by LocationIQ.com
+        </a>
+      </p>
       <div className={styles.language}>
         <span className={styles.languageLabel}>
           <Languages size={20} />

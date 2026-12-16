@@ -29,8 +29,14 @@ services:
       # Vercel's rewrite + Render's load balancer.
       - key: TRUST_PROXY
         value: '2'
+      # LocationIQ since 2026-12-16 (Photon's public instance refuses our User-Agent with 403).
+      # Set LOCATIONIQ_KEY in the dashboard BEFORE this deploys: without it the API refuses to boot.
       - key: GEOCODING_PROVIDER
-        value: photon
+        value: locationiq
+      - key: LOCATIONIQ_URL
+        value: https://api.locationiq.com
+      - key: LOCATIONIQ_KEY
+        sync: false
       - key: PHOTON_URL
         value: https://photon.komoot.io
       - key: ROUTING_PROVIDER

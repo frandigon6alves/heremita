@@ -30,7 +30,7 @@ export function PrivacyContent({ contactEmail }: { contactEmail: string | null }
       <LegalSection heading={t('recipients.heading')}>
         <p>{t('recipients.intro')}</p>
         <LegalList>
-          <li>{t.rich('recipients.search', { link: externalLink(SERVICE_LINKS.photon) })}</li>
+          <li>{t.rich('recipients.search', { link: externalLink(SERVICE_LINKS.locationiq) })}</li>
           <li>{t.rich('recipients.nominatim', { link: externalLink(SERVICE_LINKS.nominatim) })}</li>
           <li>
             {t.rich('recipients.routing', { link: externalLink(SERVICE_LINKS.fossgisRouting) })}

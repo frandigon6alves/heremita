@@ -6,7 +6,7 @@ export const SERVICE_LINKS = {
   versaTiles: 'https://versatiles.org',
   osrm: 'https://project-osrm.org',
   fossgisRouting: 'https://routing.openstreetmap.de/about.html',
-  photon: 'https://photon.komoot.io',
+  locationiq: 'https://locationiq.com',
   nominatim: 'https://nominatim.org',
   lucide: 'https://lucide.dev',
 } as const;

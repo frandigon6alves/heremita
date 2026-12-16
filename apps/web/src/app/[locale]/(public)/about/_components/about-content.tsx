@@ -30,7 +30,7 @@ export function AboutContent({ contactEmail }: { contactEmail: string | null }) 
             })}
           </li>
           <li>{t.rich('credits.routing', { link: externalLink(SERVICE_LINKS.osrm) })}</li>
-          <li>{t.rich('credits.search', { link: externalLink(SERVICE_LINKS.photon) })}</li>
+          <li>{t.rich('credits.search', { link: externalLink(SERVICE_LINKS.locationiq) })}</li>
           <li>{t.rich('credits.nominatim', { link: externalLink(SERVICE_LINKS.nominatim) })}</li>
           <li>{t.rich('credits.icons', { link: externalLink(SERVICE_LINKS.lucide) })}</li>
         </LegalList>
