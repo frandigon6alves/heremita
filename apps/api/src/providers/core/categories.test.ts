@@ -6,6 +6,8 @@ describe('categoryFromOsm', () => {
     ['tourism', 'attraction', 'sight'],
     ['man_made', 'bridge', 'sight'],
     ['bridge', 'yes', 'sight'],
+    ['building', 'fort', 'sight'],
+    ['building', 'palace', 'sight'],
     ['amenity', 'restaurant', 'food'],
     ['shop', 'bakery', 'cafe'],
     ['amenity', 'pub', 'nightlife'],

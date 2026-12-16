@@ -220,3 +220,45 @@ describe('parseLocationiqAnswer', () => {
     expect(kind('amenity', 'cafe')).toBe('poi');
   });
 });
+
+describe('parseLocationiqAnswer on live answers (captured 2026-12-16)', () => {
+  it('maps_torre_de_belem_from_search_as_a_sight', () => {
+    const answer = parseLocationiqAnswer(upstreamFixture('locationiq_01_search_pt'));
+
+    expect(answer?.dropped).toBe(0);
+    expect(answer?.places[0]).toMatchObject({
+      key: 'osm:W:24341353',
+      name: 'Torre de Belém',
+      category: 'sight',
+      kind: 'poi',
+      osmKey: 'building',
+      osmValue: 'fort',
+      address: { countryCode: 'PT' },
+    });
+  });
+
+  it('maps_lisbon_from_autocomplete_as_an_area', () => {
+    const [lisbon] =
+      parseLocationiqAnswer(upstreamFixture('locationiq_02_autocomplete_en'))?.places ?? [];
+
+    expect(lisbon).toMatchObject({ key: 'osm:R:5400890', name: 'Lisbon', kind: 'area' });
+  });
+
+  it('maps_every_nearby_item_around_belem', () => {
+    const answer = parseLocationiqAnswer(upstreamFixture('locationiq_03_nearby_reverse'));
+
+    expect(answer?.dropped).toBe(0);
+    expect(answer?.places.length).toBeGreaterThan(0);
+    expect(answer?.places.every((place) => place.key.startsWith('osm:'))).toBe(true);
+  });
+
+  it('maps_a_lookup_answer_with_string_ids', () => {
+    const [place] = parseLocationiqAnswer(upstreamFixture('locationiq_04_lookup'))?.places ?? [];
+
+    expect(place).toMatchObject({ key: 'osm:W:24341353', category: 'sight' });
+  });
+
+  it('refuses_the_404_body_of_a_search_with_no_match', () => {
+    expect(parseLocationiqAnswer(upstreamFixture('locationiq_05_nothing'))).toBeUndefined();
+  });
+});

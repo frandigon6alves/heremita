@@ -9,7 +9,22 @@ const EXACT_RULES: Rules = {
     tourism: ['attraction', 'viewpoint', 'artwork'],
     amenity: ['place_of_worship', 'fountain', 'monastery'],
     man_made: ['tower', 'lighthouse', 'watermill', 'pier', 'bridge'],
-    building: ['cathedral', 'church', 'chapel', 'mosque', 'temple', 'synagogue', 'castle'],
+    // Nominatim-based answers (LocationIQ) often pick the building tag of a landmark
+    // (Torre de Belém = building=fort) where Photon picked tourism=attraction.
+    building: [
+      'cathedral',
+      'church',
+      'chapel',
+      'mosque',
+      'temple',
+      'synagogue',
+      'castle',
+      'fort',
+      'palace',
+      'monastery',
+      'basilica',
+      'shrine',
+    ],
     bridge: ['yes'],
   },
   food: { amenity: ['restaurant', 'fast_food', 'food_court'] },
