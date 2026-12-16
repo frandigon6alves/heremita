@@ -72,7 +72,8 @@ describe('E15 getUserProfile', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       ...cardOf(author),
-      joinedMonth: '2026-11',
+      // `users.created_at` is the database's now(), not the test clock.
+      joinedMonth: author.user.createdAt.slice(0, 7),
       publicTripCount: 1,
       reviewCount: 1,
     });
