@@ -61,7 +61,7 @@ export interface ReverseQuery {
   limit: number;
 }
 
-export type GeocodingProviderId = 'photon' | 'nominatim' | 'fake';
+export type GeocodingProviderId = 'photon' | 'locationiq' | 'nominatim' | 'fake';
 
 export interface GeocodingProvider {
   readonly id: GeocodingProviderId;

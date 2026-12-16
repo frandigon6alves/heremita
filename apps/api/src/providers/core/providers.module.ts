@@ -26,6 +26,7 @@ export interface AdapterDeps {
 /** Factories of the real adapters, registered by the modules that own them. */
 export interface ProviderAdapters {
   photon?: (deps: AdapterDeps) => GeocodingProvider;
+  locationiq?: (deps: AdapterDeps) => GeocodingProvider & PlaceLookup;
   /** Save-time `/lookup`; only built when `NOMINATIM_ENABLED=true`. */
   nominatim?: (deps: AdapterDeps) => PlaceLookup;
   osrm?: (deps: AdapterDeps) => RoutingProvider;
@@ -53,6 +54,9 @@ export function selectGeocoder(
   if (env.GEOCODING_PROVIDER === 'fake') {
     return new FakeGeocoder();
   }
+  if (env.GEOCODING_PROVIDER === 'locationiq') {
+    return required(adapters.locationiq, 'GEOCODING_PROVIDER=locationiq')(deps);
+  }
   return required(adapters.photon, 'GEOCODING_PROVIDER=photon')(deps);
 }
 
@@ -68,8 +72,9 @@ export function selectRouter(
 }
 
 /**
- * Lookup source for keys the cache no longer holds: Nominatim iff enabled (never
- * otherwise, OSMF policy), else the geocoder's own lookup (the fake gazetteer), else none.
+ * Lookup source for keys the cache no longer holds: LocationIQ's own lookup when
+ * it is the geocoder, else Nominatim iff enabled (never otherwise, OSMF policy),
+ * else the geocoder's own lookup (the fake gazetteer), else none.
  */
 export function selectPlaceLookup(
   env: Env,
@@ -77,6 +82,9 @@ export function selectPlaceLookup(
   deps: AdapterDeps,
   geocoder: GeocodingProvider,
 ): PlaceLookup | null {
+  if (env.GEOCODING_PROVIDER === 'locationiq' && hasLookup(geocoder)) {
+    return geocoder;
+  }
   if (env.NOMINATIM_ENABLED) {
     return required(adapters.nominatim, 'NOMINATIM_ENABLED=true')(deps);
   }

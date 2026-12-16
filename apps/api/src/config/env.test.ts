@@ -98,6 +98,22 @@ describe('parseEnv', () => {
     expect(parse).toThrow(/- OSRM_URL: is required/);
   });
 
+  it('requires_the_locationiq_url_and_key_and_counts_a_blank_key_as_unset', () => {
+    const parse = () =>
+      parseEnv({ ...MINIMAL, GEOCODING_PROVIDER: 'locationiq', LOCATIONIQ_KEY: '  ' });
+
+    expect(parse).toThrow(/- LOCATIONIQ_URL: is required when GEOCODING_PROVIDER=locationiq/);
+    expect(parse).toThrow(/- LOCATIONIQ_KEY: is required when GEOCODING_PROVIDER=locationiq/);
+    expect(
+      parseEnv({
+        ...MINIMAL,
+        GEOCODING_PROVIDER: 'locationiq',
+        LOCATIONIQ_URL: 'https://api.locationiq.com',
+        LOCATIONIQ_KEY: 'pk.test',
+      }).LOCATIONIQ_KEY,
+    ).toBe('pk.test');
+  });
+
   it('requires_the_public_site_url_in_production', () => {
     const parse = () => parseEnv({ ...MINIMAL, NODE_ENV: 'production' });
 

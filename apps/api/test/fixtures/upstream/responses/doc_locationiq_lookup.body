@@ -1,0 +1,30 @@
+[
+  {
+    "place_id": 115462561,
+    "licence": "https://locationiq.com/attribution",
+    "osm_type": "way",
+    "osm_id": 50637691,
+    "boundingbox": [
+      "52.3994612",
+      "52.3996426",
+      "13.0479574",
+      "13.0481754"
+    ],
+    "lat": "52.399550700000006",
+    "lon": "13.048066846939687",
+    "display_name": "Brandenburger Tor, Brandenburger Straße, Historische Innenstadt, Innenstadt, Potsdam, Brandenburg, 14467, Germany",
+    "class": "tourism",
+    "type": "attraction",
+    "importance": 0.2940287400552381,
+    "address": {
+      "tourism": "Brandenburger Tor",
+      "road": "Brandenburger Straße",
+      "suburb": "Historische Innenstadt",
+      "city": "Potsdam",
+      "state": "Brandenburg",
+      "postcode": "14467",
+      "country": "Germany",
+      "country_code": "de"
+    }
+  }
+]

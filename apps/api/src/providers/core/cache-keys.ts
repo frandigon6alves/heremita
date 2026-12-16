@@ -13,6 +13,11 @@ export const CACHE_TTL_MS = {
   photonSearch: DAY_MS,
   photonSearchEmpty: HOUR_MS,
   photonReverse: 7 * DAY_MS,
+  /** LocationIQ free plan: request-response pairs may be cached for at most 48 h. */
+  locationiqSearch: DAY_MS,
+  locationiqSearchEmpty: HOUR_MS,
+  locationiqReverse: DAY_MS,
+  locationiqLookup: 47 * HOUR_MS,
   nominatimSearch: DAY_MS,
   nominatimLookup: 30 * DAY_MS,
   fakeGeocoder: DAY_MS,

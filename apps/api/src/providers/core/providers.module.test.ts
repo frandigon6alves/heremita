@@ -86,6 +86,31 @@ describe('provider selection', () => {
     expect(selectPlaceLookup(d.env, { nominatim: () => nominatim }, d, photon)).toBe(nominatim);
   });
 
+  it('uses_locationiq_for_search_and_lookups_even_with_nominatim_enabled', () => {
+    const d = deps({
+      ...REAL,
+      GEOCODING_PROVIDER: 'locationiq',
+      LOCATIONIQ_URL: 'https://api.locationiq.com',
+      LOCATIONIQ_KEY: 'pk.test',
+      NOMINATIM_ENABLED: 'true',
+      NOMINATIM_URL: 'https://nominatim.openstreetmap.org',
+    });
+    const locationiq = {
+      id: 'locationiq',
+      lookup: () => Promise.resolve([]),
+    } as unknown as GeocodingProvider & PlaceLookup;
+    const factory = vi.fn(() => nominatim);
+
+    const geocoder = selectGeocoder(d.env, { locationiq: () => locationiq }, d);
+
+    expect(geocoder).toBe(locationiq);
+    expect(selectPlaceLookup(d.env, { nominatim: factory }, d, geocoder)).toBe(locationiq);
+    expect(factory).not.toHaveBeenCalled();
+    expect(() => selectGeocoder(d.env, { photon: () => photon }, d)).toThrow(
+      /GEOCODING_PROVIDER=locationiq/,
+    );
+  });
+
   it('falls_back_to_the_fake_gazetteer_lookup_with_the_fake_geocoder', async () => {
     const d = deps(FAKE);
 

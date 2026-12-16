@@ -35,11 +35,18 @@ export const envSchema = z
       .default('loopback, uniquelocal')
       .transform((value) => (/^\d+$/.test(value) ? Number(value) : value)),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug']).default('info'),
-    GEOCODING_PROVIDER: z.enum(['photon', 'fake']),
+    GEOCODING_PROVIDER: z.enum(['photon', 'locationiq', 'fake']),
     ROUTING_PROVIDER: z.enum(['osrm', 'fake']),
     /** Fake providers in a production build (end-to-end tests only). */
     ALLOW_FAKE_PROVIDERS: booleanFlag.default(false),
     PHOTON_URL: httpUrl.optional(),
+    /** Base URL of LocationIQ (`/v1/...` is appended), e.g. https://api.locationiq.com. */
+    LOCATIONIQ_URL: httpUrl.optional(),
+    /** Secret access token; required when GEOCODING_PROVIDER=locationiq. Blank counts as unset. */
+    LOCATIONIQ_KEY: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+      z.string().optional(),
+    ),
     NOMINATIM_ENABLED: booleanFlag.default(false),
     NOMINATIM_URL: httpUrl.optional(),
     OSRM_URL: httpUrl.optional(),
@@ -84,6 +91,16 @@ export const envSchema = z
       env.GEOCODING_PROVIDER === 'photon',
       'PHOTON_URL',
       'when GEOCODING_PROVIDER=photon',
+    );
+    requireWhen(
+      env.GEOCODING_PROVIDER === 'locationiq',
+      'LOCATIONIQ_URL',
+      'when GEOCODING_PROVIDER=locationiq',
+    );
+    requireWhen(
+      env.GEOCODING_PROVIDER === 'locationiq',
+      'LOCATIONIQ_KEY',
+      'when GEOCODING_PROVIDER=locationiq',
     );
     requireWhen(env.NOMINATIM_ENABLED, 'NOMINATIM_URL', 'when NOMINATIM_ENABLED=true');
     requireWhen(env.ROUTING_PROVIDER === 'osrm', 'OSRM_URL', 'when ROUTING_PROVIDER=osrm');

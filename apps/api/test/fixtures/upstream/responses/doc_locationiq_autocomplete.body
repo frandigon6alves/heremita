@@ -1,0 +1,32 @@
+[
+  {
+    "place_id": "321978604508",
+    "osm_id": "34633854",
+    "osm_type": "way",
+    "licence": "https://locationiq.com/attribution",
+    "lat": "40.7484284",
+    "lon": "-73.9856546198733",
+    "boundingbox": [
+      "40.7479226",
+      "40.7489422",
+      "-73.9864855",
+      "-73.9848259"
+    ],
+    "class": "tourism",
+    "type": "attraction",
+    "display_name": "Empire State Building, 350, 5th Avenue, Korea Town, Midtown South, Manhattan, Manhattan Community Board 5, New York County, New York City, New York, 10001, United States of America",
+    "display_place": "Empire State Building",
+    "display_address": "350, 5th Avenue, Midtown South, New York City, New York, 10001, USA",
+    "address": {
+      "name": "Empire State Building",
+      "house_number": "350",
+      "road": "5th Avenue",
+      "suburb": "Midtown South",
+      "city": "New York City",
+      "state": "New York",
+      "postcode": "10001",
+      "country": "United States of America",
+      "country_code": "us"
+    }
+  }
+]

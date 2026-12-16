@@ -9,7 +9,7 @@ import { ConnectionGate } from './connection-gate.js';
 import { ProviderError, type ProviderErrorKind } from './contract.js';
 import { TokenBucket, type TokenBucketConfig } from './token-bucket.js';
 
-export type UpstreamHost = 'photon' | 'nominatim' | 'osrm';
+export type UpstreamHost = 'photon' | 'locationiq' | 'nominatim' | 'osrm';
 
 export interface HostPolicy {
   /** Provider id used in errors and logs. */
@@ -34,6 +34,15 @@ export const HOST_POLICIES: Readonly<Record<UpstreamHost, HostPolicy>> = {
   photon: {
     provider: 'photon',
     tokens: { capacity: 3, intervalMs: SECOND },
+    timeoutMs: 5 * SECOND,
+    autocompleteTimeoutMs: 4 * SECOND,
+    maxWaitMs: 2 * SECOND,
+    maxConnections: Number.POSITIVE_INFINITY,
+  },
+  // Free plan: 2 requests per second, 60 per minute, 5000 per day (per token).
+  locationiq: {
+    provider: 'locationiq',
+    tokens: { capacity: 2, intervalMs: SECOND },
     timeoutMs: 5 * SECOND,
     autocompleteTimeoutMs: 4 * SECOND,
     maxWaitMs: 2 * SECOND,
@@ -186,7 +195,12 @@ export class OutboundClient {
         pauseReason: 'throttled',
       };
     };
-    this.hosts = { photon: state('photon'), nominatim: state('nominatim'), osrm: state('osrm') };
+    this.hosts = {
+      photon: state('photon'),
+      locationiq: state('locationiq'),
+      nominatim: state('nominatim'),
+      osrm: state('osrm'),
+    };
   }
 
   /**
