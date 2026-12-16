@@ -170,7 +170,8 @@
       "quota": "Las sugerencias con IA de hoy se han agotado. Vuelve a intentarlo mañana.",
       "rateLimited": "Has pedido muchas sugerencias en poco tiempo. Vuelve a intentarlo dentro de un rato.",
       "unavailable": "La IA no ha podido responder ahora. Vuelve a intentarlo o dilo de otra manera.",
-      "geocoding": "La búsqueda de lugares no está disponible ahora y no se han podido comprobar las ideas. Vuelve a intentarlo en breve."
+      "geocoding": "La búsqueda de lugares no está disponible ahora y no se han podido comprobar las ideas. Vuelve a intentarlo en breve.",
+      "geocodingQuota": "La búsqueda de lugares llegó al límite de hoy, así que no se pudieron comprobar las ideas. Vuelve a intentarlo mañana."
     },
     "resultsLabel": "Lugares sugeridos",
     "empty": "Ninguna idea coincidió con un lugar real cerca de tu viaje. Prueba con otras palabras.",

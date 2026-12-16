@@ -110,6 +110,16 @@ describe('WhatsHereCard', () => {
     expect(await screen.findByRole('button', { name: /Castelo de São Jorge/ })).toBeVisible();
   });
 
+  it('says_the_daily_limit_was_reached_without_a_retry', async () => {
+    server.use(failWith(endpoints.reversePlaces, 'geocoding_quota_exhausted'));
+    renderCard();
+
+    expect(
+      await screen.findByText("Place search has reached today's limit. Try again tomorrow."),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
   it('quotes_code_and_request_id_of_an_unexpected_failure', async () => {
     server.use(failWith(endpoints.reversePlaces, 'internal_error'));
     renderCard();

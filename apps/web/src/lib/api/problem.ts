@@ -9,7 +9,7 @@ export class ApiProblemError extends Error {
     readonly problem: ProblemDetails,
     /** `X-Request-Id` of the response, quoted in error states. */
     readonly requestId: string | null = null,
-    /** `Retry-After` in seconds (429, 503 `geocoding_busy`); `null` when absent. */
+    /** `Retry-After` in seconds (429, 503 `geocoding_busy` / `geocoding_quota_exhausted`); `null` when absent. */
     readonly retryAfterSeconds: number | null = null,
   ) {
     super(`${problem.status} ${problem.code}: ${problem.detail}`);

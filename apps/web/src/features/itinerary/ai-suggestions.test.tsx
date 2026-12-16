@@ -103,6 +103,18 @@ describe('AiSuggestions', () => {
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   });
 
+  it('says_place_search_reached_its_daily_limit_without_offering_a_retry', async () => {
+    server.use(failWith(endpoints.suggestPlaces, 'geocoding_quota_exhausted'));
+    const { user } = renderPanel();
+
+    await ask(user, 'Anything');
+
+    expect(
+      await screen.findByText(/Place search has reached today's limit, so the ideas could not/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
   it('offers_a_retry_when_the_ai_was_unavailable', async () => {
     let calls = 0;
     server.use(

@@ -41,7 +41,8 @@ interface AiSuggestionsDialogProps {
   onShowOnMap: (place: PlaceResult) => void;
 }
 
-type FailureKey = 'destination' | 'quota' | 'rateLimited' | 'unavailable' | 'geocoding';
+type FailureKey =
+  'destination' | 'quota' | 'rateLimited' | 'unavailable' | 'geocoding' | 'geocodingQuota';
 
 /** Codes the owner can act on, and whether trying again can help. */
 function failure(error: unknown): { key: FailureKey; retry: boolean } | null {
@@ -56,6 +57,9 @@ function failure(error: unknown): { key: FailureKey; retry: boolean } | null {
   }
   if (hasCode(error, 'ai_unavailable')) {
     return { key: 'unavailable', retry: true };
+  }
+  if (hasCode(error, 'geocoding_quota_exhausted')) {
+    return { key: 'geocodingQuota', retry: false };
   }
   if (hasCode(error, 'geocoding_unavailable') || hasCode(error, 'geocoding_busy')) {
     return { key: 'geocoding', retry: true };

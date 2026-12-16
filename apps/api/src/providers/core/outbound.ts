@@ -23,6 +23,23 @@ export interface HostPolicy {
   maxConnections: number;
   /** FOSSGIS answers 429 with an HTML page and no `Retry-After`: back off the whole host. */
   pauseOn429Ms?: number;
+  /** A 429 whose body says the day's quota is used up: no request until 00:00 UTC. */
+  isDailyQuota?: (body: unknown) => boolean;
+}
+
+/** LocationIQ's daily-limit 429 body: `{"error": "Rate Limited Day"}`. */
+export function isLocationiqDailyQuota(body: unknown): boolean {
+  const message =
+    typeof body === 'object' && body !== null && 'error' in body
+      ? String(body.error)
+      : String(body);
+  return /rate limited day/i.test(message);
+}
+
+/** Start of the next UTC day, when daily quotas reset. */
+export function nextUtcMidnight(nowMs: number): number {
+  const now = new Date(nowMs);
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
 }
 
 const SECOND = 1_000;
@@ -47,6 +64,7 @@ export const HOST_POLICIES: Readonly<Record<UpstreamHost, HostPolicy>> = {
     autocompleteTimeoutMs: 4 * SECOND,
     maxWaitMs: 2 * SECOND,
     maxConnections: Number.POSITIVE_INFINITY,
+    isDailyQuota: isLocationiqDailyQuota,
   },
   // OSMF policy: absolute maximum 1 request per second, no autocomplete.
   nominatim: {
@@ -145,8 +163,8 @@ interface HostState {
   breaker: CircuitBreaker;
   gate: ConnectionGate;
   pausedUntil: number;
-  /** Why the host is paused: a 403 is a refusal no wait fixes; a 429 is a throttle. */
-  pauseReason: 'refused' | 'throttled';
+  /** Why the host is paused: a 403 is a refusal no wait fixes; a 429 a throttle or the day's quota. */
+  pauseReason: 'refused' | 'throttled' | 'quota';
 }
 
 /** What one attempt produced: an answer to hand back, or a failure that may be retried. */
@@ -316,8 +334,11 @@ export class OutboundClient {
     const { policy } = host;
     const pausedMs = host.pausedUntil - this.now();
     if (pausedMs > 0) {
-      throw host.pauseReason === 'refused'
-        ? this.refused(policy)
+      if (host.pauseReason === 'refused') {
+        throw this.refused(policy);
+      }
+      throw host.pauseReason === 'quota'
+        ? this.quotaExhausted(policy, pausedMs)
         : this.rateLimited(policy, 'host paused after a 429', pausedMs);
     }
     if (host.breaker.state === 'open') {
@@ -408,6 +429,20 @@ export class OutboundClient {
         error: this.refused(policy),
       };
     }
+    if (status === 429 && policy.isDailyQuota?.(body)) {
+      const pauseMs = nextUtcMidnight(this.now()) - this.now();
+      host.pausedUntil = this.now() + pauseMs;
+      host.pauseReason = 'quota';
+      this.logger.error(
+        `Upstream ${policy.provider} daily quota used up; host paused until 00:00 UTC (${Math.ceil(pauseMs / MINUTE)} min)`,
+      );
+      return {
+        kind: 'failure',
+        hostFault: false,
+        retry: false,
+        error: this.quotaExhausted(policy, pauseMs),
+      };
+    }
     if (status === 429) {
       if (policy.pauseOn429Ms !== undefined) {
         const pauseMs = Math.max(policy.pauseOn429Ms, (retryAfterSeconds ?? 0) * SECOND);
@@ -454,6 +489,17 @@ export class OutboundClient {
       policy.provider,
       'unavailable',
       `${policy.provider} refused us with 403 (User-Agent or Referer blocked)`,
+    );
+  }
+
+  private quotaExhausted(policy: HostPolicy, waitMs: number): ProviderError {
+    return new ProviderError(
+      policy.provider,
+      'quota_exhausted',
+      `${policy.provider} daily quota used up`,
+      {
+        retryAfterSeconds: Math.max(1, Math.ceil(waitMs / SECOND)),
+      },
     );
   }
 

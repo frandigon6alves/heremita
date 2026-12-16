@@ -3748,7 +3748,7 @@
             }
           },
           "503": {
-            "description": "Problem with code `ai_unavailable`, `geocoding_unavailable`, `geocoding_busy`",
+            "description": "Problem with code `ai_unavailable`, `geocoding_unavailable`, `geocoding_busy`, `geocoding_quota_exhausted`",
             "content": {
               "application/problem+json": {
                 "schema": { "$ref": "#/components/schemas/ProblemDetails" }
@@ -3866,7 +3866,7 @@
             }
           },
           "503": {
-            "description": "Problem with code `geocoding_unavailable`, `geocoding_busy`",
+            "description": "Problem with code `geocoding_unavailable`, `geocoding_busy`, `geocoding_quota_exhausted`",
             "content": {
               "application/problem+json": {
                 "schema": { "$ref": "#/components/schemas/ProblemDetails" }
@@ -3957,7 +3957,7 @@
             }
           },
           "503": {
-            "description": "Problem with code `geocoding_unavailable`, `geocoding_busy`",
+            "description": "Problem with code `geocoding_unavailable`, `geocoding_busy`, `geocoding_quota_exhausted`",
             "content": {
               "application/problem+json": {
                 "schema": { "$ref": "#/components/schemas/ProblemDetails" }

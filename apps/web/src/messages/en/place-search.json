@@ -7,6 +7,8 @@
     "results": "{count, plural, =0 {No places found} one {# place found} other {# places found}}",
     "empty": "No places found for “{query}”. Check the spelling or try another name.",
     "busy": "Search is busy, try again in a moment.",
+    "quota": "Place search has reached today's limit. It comes back at {time}.",
+    "quotaTomorrow": "Place search has reached today's limit. Try again tomorrow.",
     "unavailable": "Search is unavailable right now. Try again later.",
     "offline": "You are offline. Search needs a connection.",
     "failed": "Search failed."

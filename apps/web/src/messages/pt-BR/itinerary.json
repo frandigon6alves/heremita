@@ -170,7 +170,8 @@
       "quota": "As sugestões com IA de hoje acabaram. Tente de novo amanhã.",
       "rateLimited": "Você pediu muitas sugestões em pouco tempo. Tente de novo daqui a pouco.",
       "unavailable": "A IA não conseguiu responder agora. Tente de novo ou escreva de outro jeito.",
-      "geocoding": "A busca de lugares está indisponível agora, então as ideias não puderam ser conferidas. Tente de novo em instantes."
+      "geocoding": "A busca de lugares está indisponível agora, então as ideias não puderam ser conferidas. Tente de novo em instantes.",
+      "geocodingQuota": "A busca de lugares chegou ao limite de hoje, então as ideias não puderam ser conferidas. Tente de novo amanhã."
     },
     "resultsLabel": "Lugares sugeridos",
     "empty": "Nenhuma ideia bateu com um lugar real perto da sua viagem. Tente outras palavras.",

@@ -553,6 +553,7 @@ export const endpoints = {
       'ai_unavailable',
       'geocoding_unavailable',
       'geocoding_busy',
+      'geocoding_quota_exhausted',
     ],
   }),
   searchPlaces: endpoint({
@@ -563,7 +564,7 @@ export const endpoints = {
     query: searchPlacesQuerySchema,
     status: 200,
     response: placeResultsSchema,
-    errors: ['geocoding_unavailable', 'geocoding_busy'],
+    errors: ['geocoding_unavailable', 'geocoding_busy', 'geocoding_quota_exhausted'],
   }),
   reversePlaces: endpoint({
     method: 'GET',
@@ -573,7 +574,7 @@ export const endpoints = {
     query: reverseQuerySchema,
     status: 200,
     response: placeResultsSchema,
-    errors: ['geocoding_unavailable', 'geocoding_busy'],
+    errors: ['geocoding_unavailable', 'geocoding_busy', 'geocoding_quota_exhausted'],
   }),
   getPlace: endpoint({
     method: 'GET',

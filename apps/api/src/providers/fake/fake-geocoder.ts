@@ -128,6 +128,8 @@ export class FakeGeocoder implements GeocodingProvider {
           this.id,
           this.options.failWith,
           `fake geocoder: ${this.options.failWith}`,
+          // A used-up quota always says when it resets; an hour stands in for "until 00:00 UTC".
+          this.options.failWith === 'quota_exhausted' ? { retryAfterSeconds: 3600 } : {},
         );
       }
       resolve(produce());

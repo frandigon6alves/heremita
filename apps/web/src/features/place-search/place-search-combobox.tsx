@@ -21,6 +21,7 @@ import { Search, X } from '@/shared/icons/icons';
 import { geocodingFailure } from './geocoding-failure';
 import { SEARCH_DEBOUNCE_MS, type PlaceSearchProps } from './place-search';
 import { useDebouncedValue } from './use-debounced-value';
+import { useGeocodingFailureMessage } from './use-geocoding-failure-message';
 import styles from './place-search.module.css';
 
 /** Where the caret was in the field this one replaces; `null` when it had no focus. */
@@ -63,6 +64,7 @@ export function PlaceSearchCombobox({
 }: PlaceSearchComboboxProps) {
   const t = useTranslations('place-search.search');
   const tCommon = useTranslations('common');
+  const failureMessage = useGeocodingFailureMessage();
   const locale = useLocale();
   const [text, setText] = useState(initialText);
 
@@ -168,11 +170,10 @@ export function PlaceSearchCombobox({
     if (failure !== null) {
       switch (failure.kind) {
         case 'busy':
-          return t('busy');
+        case 'quota':
         case 'unavailable':
-          return t('unavailable');
         case 'offline':
-          return t('offline');
+          return failureMessage(failure);
         case 'unexpected':
           return (
             <>
@@ -257,7 +258,8 @@ export function PlaceSearchCombobox({
       <div className={styles.status} role="status">
         {statusText()}
       </div>
-      {failure === null ? null : (
+      {/* A used-up quota stays used up until 00:00 UTC: retrying cannot help. */}
+      {failure === null || failure.kind === 'quota' ? null : (
         <Button className={styles.retry} onClick={retry}>
           {tCommon('actions.retry')}
         </Button>

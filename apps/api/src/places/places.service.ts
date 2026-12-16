@@ -38,8 +38,17 @@ interface EnrichmentRow {
   count: number;
 }
 
-/** The 503 a geocoder failure answers: busy (with `Retry-After`) or unavailable. */
+/** The 503 a geocoder failure answers: quota used up or busy (both with `Retry-After`), or unavailable. */
 export function geocodingProblem(error: ProviderError, logger: Pick<Logger, 'warn'>): ApiProblem {
+  // Logged as `error` by the outbound client when the quota ran out.
+  if (error.kind === 'quota_exhausted') {
+    return new ApiProblem(
+      'geocoding_quota_exhausted',
+      "Place search has used up today's quota; it comes back at 00:00 UTC.",
+      {},
+      error.retryAfterSeconds,
+    );
+  }
   if (error.kind === 'rate_limited') {
     return new ApiProblem(
       'geocoding_busy',

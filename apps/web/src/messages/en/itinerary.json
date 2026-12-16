@@ -170,7 +170,8 @@
       "quota": "AI suggestions are used up for today. Try again tomorrow.",
       "rateLimited": "You asked for many suggestions in a short time. Try again in a while.",
       "unavailable": "The AI could not answer right now. Try again, or word it differently.",
-      "geocoding": "Place search is unavailable right now, so the ideas could not be checked. Try again shortly."
+      "geocoding": "Place search is unavailable right now, so the ideas could not be checked. Try again shortly.",
+      "geocodingQuota": "Place search has reached today's limit, so the ideas could not be checked. Try again tomorrow."
     },
     "resultsLabel": "Suggested places",
     "empty": "None of the ideas matched a real place near your trip. Try different words.",

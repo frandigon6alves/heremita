@@ -41,7 +41,7 @@ function recordSearches(items = [azulejo, jeronimos]) {
   return calls;
 }
 
-async function statusSays(text: string) {
+async function statusSays(text: string | RegExp) {
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(text));
 }
 
@@ -176,6 +176,27 @@ describe('PlaceSearch', () => {
 
     await statusSays('Search is busy, try again in a moment.');
     expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
+  });
+
+  it('says_the_daily_limit_was_reached_and_when_search_comes_back_without_a_retry', async () => {
+    server.use(
+      failWith(endpoints.searchPlaces, 'geocoding_quota_exhausted', {}, { 'Retry-After': '3600' }),
+    );
+    const { user, input } = renderSearch();
+
+    await user.type(input, 'museu');
+
+    await statusSays(/^Place search has reached today's limit\. It comes back at .*\d.*\.$/);
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
+  it('says_try_tomorrow_when_the_limit_answer_has_no_retry_after', async () => {
+    server.use(failWith(endpoints.searchPlaces, 'geocoding_quota_exhausted'));
+    const { user, input } = renderSearch();
+
+    await user.type(input, 'museu');
+
+    await statusSays("Place search has reached today's limit. Try again tomorrow.");
   });
 
   it('explains_an_unavailable_search', async () => {

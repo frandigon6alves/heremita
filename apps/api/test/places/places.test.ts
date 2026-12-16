@@ -374,6 +374,7 @@ describe('GET /places/{placeId} (E44)', () => {
 
 describe.each<[ProviderErrorKind, string, string | undefined]>([
   ['rate_limited', 'geocoding_busy', '1'],
+  ['quota_exhausted', 'geocoding_quota_exhausted', '3600'],
   ['unavailable', 'geocoding_unavailable', undefined],
   ['timeout', 'geocoding_unavailable', undefined],
   ['bad_response', 'geocoding_unavailable', undefined],

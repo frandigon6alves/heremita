@@ -136,6 +136,8 @@ export const PROVIDER_ERROR_KINDS = [
   /** 429, a host paused after a 429, or no token from the host's bucket in time. */
   'rate_limited',
   'timeout',
+  /** The provider's daily quota is used up (and the pause until it resets); `retryAfterSeconds` = until then. */
+  'quota_exhausted',
   /** Network error, 5xx, open circuit, or a 403 refusal (and its pause). */
   'unavailable',
   /** A success body that fails the upstream schema. */
@@ -145,7 +147,7 @@ export type ProviderErrorKind = (typeof PROVIDER_ERROR_KINDS)[number];
 
 export interface ProviderErrorOptions {
   stopIndex?: number;
-  /** Seconds after which trying again makes sense (`rate_limited` only). */
+  /** Seconds after which trying again makes sense (`rate_limited`, `quota_exhausted`). */
   retryAfterSeconds?: number;
   cause?: unknown;
 }

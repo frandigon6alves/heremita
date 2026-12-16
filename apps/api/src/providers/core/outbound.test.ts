@@ -5,6 +5,8 @@ import { FixedClock } from '../../core/clock/fixed-clock.js';
 import { ProviderError } from './contract.js';
 import {
   HOST_POLICIES,
+  isLocationiqDailyQuota,
+  nextUtcMidnight,
   OutboundClient,
   parseRetryAfter,
   type HostPolicy,
@@ -435,6 +437,40 @@ describe('OutboundClient pauses', () => {
     expect(logger.errors[0]).toMatch(/403/);
   });
 
+  it('pauses_locationiq_until_00_00_utc_and_logs_an_error_when_its_daily_quota_runs_out', async () => {
+    stub.queue.push(answer(429, { error: 'Rate Limited Day' }));
+    const outbound = client();
+
+    // 10:00 UTC → 14 h until the reset.
+    const first = await failure(
+      outbound.get({ host: 'locationiq', url: stub.url('/v1/search?q=a') }),
+    );
+    clock.advance(13 * 3_600_000);
+    const during = await failure(
+      outbound.get({ host: 'locationiq', url: stub.url('/v1/search?q=b') }),
+    );
+    clock.advance(3_600_000);
+    await outbound.get({ host: 'locationiq', url: stub.url('/v1/search?q=c') });
+
+    expect(first.kind).toBe('quota_exhausted');
+    expect(first.retryAfterSeconds).toBe(14 * 3600);
+    expect(during.kind).toBe('quota_exhausted');
+    expect(during.retryAfterSeconds).toBe(3600);
+    expect(stub.requests).toHaveLength(2);
+    expect(logger.errors).toHaveLength(1);
+    expect(logger.errors[0]).toMatch(/daily quota/);
+  });
+
+  it('retries_a_per_second_429_from_locationiq_as_a_throttle', async () => {
+    stub.queue.push(answer(429, { error: 'Rate Limited Second' }), answer(200, []));
+    const outbound = client();
+
+    const response = await outbound.get({ host: 'locationiq', url: stub.url('/v1/search?q=a') });
+
+    expect(response.status).toBe(200);
+    expect(logger.errors).toHaveLength(0);
+  });
+
   it('keeps_other_hosts_running_while_one_is_paused', async () => {
     stub.queue.push(answer(403));
     const outbound = client();
@@ -443,6 +479,21 @@ describe('OutboundClient pauses', () => {
     const osrm = await outbound.get({ host: 'osrm', url: stub.url('/routed-car/1') });
 
     expect(osrm.status).toBe(200);
+  });
+});
+
+describe('daily quota helpers', () => {
+  it('recognises_only_the_daily_limit_body', () => {
+    expect(isLocationiqDailyQuota({ error: 'Rate Limited Day' })).toBe(true);
+    expect(isLocationiqDailyQuota('Rate Limited Day')).toBe(true);
+    expect(isLocationiqDailyQuota({ error: 'Rate Limited Second' })).toBe(false);
+    expect(isLocationiqDailyQuota(null)).toBe(false);
+  });
+
+  it('finds_the_next_utc_midnight', () => {
+    expect(new Date(nextUtcMidnight(Date.parse('2026-12-31T23:59:59Z'))).toISOString()).toBe(
+      '2027-01-01T00:00:00.000Z',
+    );
   });
 });
 

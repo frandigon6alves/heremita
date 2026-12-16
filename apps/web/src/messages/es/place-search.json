@@ -7,6 +7,8 @@
     "results": "{count, plural, =0 {No se encontraron lugares} one {# lugar encontrado} many {# lugares encontrados} other {# lugares encontrados}}",
     "empty": "No se encontraron lugares para “{query}”. Revisa cómo está escrito o prueba con otro nombre.",
     "busy": "La búsqueda está saturada; vuelve a intentarlo en un momento.",
+    "quota": "La búsqueda de lugares llegó al límite de hoy. Vuelve a las {time}.",
+    "quotaTomorrow": "La búsqueda de lugares llegó al límite de hoy. Vuelve a intentarlo mañana.",
     "unavailable": "La búsqueda no está disponible ahora. Vuelve a intentarlo más tarde.",
     "offline": "Estás sin conexión. La búsqueda necesita conexión.",
     "failed": "La búsqueda falló."

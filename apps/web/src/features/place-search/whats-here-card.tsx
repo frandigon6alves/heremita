@@ -14,6 +14,7 @@ import { Skeleton, SkeletonBlock } from '@/shared/components/skeleton/skeleton';
 import { TextField } from '@/shared/components/text-field/text-field';
 import { MapPinPlus, X } from '@/shared/icons/icons';
 import { geocodingFailure } from './geocoding-failure';
+import { useGeocodingFailureMessage } from './use-geocoding-failure-message';
 import { parseCoordinates } from './parse-coordinates';
 import styles from './whats-here-card.module.css';
 
@@ -59,7 +60,7 @@ export function WhatsHereCard({
   adding = false,
 }: WhatsHereCardProps) {
   const t = useTranslations('place-search.whatsHere');
-  const tSearch = useTranslations('place-search.search');
+  const failureMessage = useGeocodingFailureMessage();
   const tCommon = useTranslations('common.actions');
   const locale = useLocale();
   const headingId = useId();
@@ -183,12 +184,14 @@ export function WhatsHereCard({
       );
     }
     if (nearby.isError) {
+      const nearbyFailure = geocodingFailure(nearby.error);
       return (
         <ErrorState
           headingLevel={3}
           title={t('failed')}
-          message={failureMessage(geocodingFailure(nearby.error).kind)}
-          onRetry={() => void nearby.refetch()}
+          message={failureMessage(nearbyFailure)}
+          // A used-up quota stays used up until 00:00 UTC: retrying cannot help.
+          onRetry={nearbyFailure.kind === 'quota' ? undefined : () => void nearby.refetch()}
           error={nearby.error}
         />
       );
@@ -208,18 +211,5 @@ export function WhatsHereCard({
         ))}
       </ul>
     );
-  }
-
-  function failureMessage(kind: ReturnType<typeof geocodingFailure>['kind']) {
-    switch (kind) {
-      case 'busy':
-        return tSearch('busy');
-      case 'unavailable':
-        return tSearch('unavailable');
-      case 'offline':
-        return tSearch('offline');
-      case 'unexpected':
-        return undefined;
-    }
   }
 }

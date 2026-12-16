@@ -35,6 +35,7 @@ export const ERROR_STATUS = {
   database_unavailable: 503,
   geocoding_unavailable: 503,
   geocoding_busy: 503,
+  geocoding_quota_exhausted: 503,
   ai_unavailable: 503,
 } as const;
 
@@ -77,5 +78,6 @@ export const ERROR_TITLES: Record<ErrorCode, string> = {
   database_unavailable: 'Database unavailable',
   geocoding_unavailable: 'Place search unavailable',
   geocoding_busy: 'Place search busy',
+  geocoding_quota_exhausted: 'Place search used up for today',
   ai_unavailable: 'AI suggestions unavailable',
 };
