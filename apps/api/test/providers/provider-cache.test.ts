@@ -149,6 +149,46 @@ describe('ProviderCacheService.remember', () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
 
+  it('lets_a_joined_caller_load_for_itself_when_the_starter_cancels', async () => {
+    const key = uniqueKey('cancelled');
+    // Both callers miss at once: the database read is out of the race.
+    const get = vi.spyOn(cache, 'get').mockResolvedValue(undefined);
+    const starter = new AbortController();
+    const cancelledLoad = vi.fn(
+      () =>
+        new Promise<{ n: number }>((_, reject) => {
+          starter.signal.addEventListener('abort', () => reject(starter.signal.reason as Error));
+        }),
+    );
+    const ownLoad = vi.fn(() => Promise.resolve({ n: 4 }));
+
+    const first = cache.remember(key, valueSchema, cancelledLoad, () => 60_000, starter.signal);
+    const joined = cache.remember(key, valueSchema, ownLoad, () => 60_000);
+    await new Promise((resolve) => setImmediate(resolve));
+    starter.abort(new Error('superseded'));
+
+    await expect(first).rejects.toThrow('superseded');
+    await expect(joined).resolves.toEqual({ n: 4 });
+    expect(cancelledLoad).toHaveBeenCalledTimes(1);
+    expect(ownLoad).toHaveBeenCalledTimes(1);
+    get.mockRestore();
+  });
+
+  it('shares_a_failure_that_no_cancellation_caused', async () => {
+    const key = uniqueKey('shared-failure');
+    const get = vi.spyOn(cache, 'get').mockResolvedValue(undefined);
+    const load = vi.fn(() => Promise.reject(new Error('down')));
+
+    const results = await Promise.allSettled([
+      cache.remember(key, valueSchema, load, () => 60_000, new AbortController().signal),
+      cache.remember(key, valueSchema, load, () => 60_000),
+    ]);
+
+    expect(results.map((result) => result.status)).toEqual(['rejected', 'rejected']);
+    expect(load).toHaveBeenCalledTimes(1);
+    get.mockRestore();
+  });
+
   it('uses_the_ttl_the_value_asks_for', async () => {
     const key = uniqueKey('empty');
 

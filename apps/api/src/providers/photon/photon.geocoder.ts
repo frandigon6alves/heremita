@@ -40,6 +40,7 @@ export class PhotonGeocoder implements GeocodingProvider {
       () => this.fetchPlaces(url, query.intent === 'autocomplete', signal),
       (places) =>
         places.length === 0 ? CACHE_TTL_MS.photonSearchEmpty : CACHE_TTL_MS.photonSearch,
+      signal,
     );
   }
 
@@ -50,6 +51,7 @@ export class PhotonGeocoder implements GeocodingProvider {
       placesSchema,
       () => this.fetchPlaces(url, false, signal),
       () => CACHE_TTL_MS.photonReverse,
+      signal,
     );
   }
 

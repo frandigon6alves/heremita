@@ -19,7 +19,7 @@ import { Spinner } from '@/shared/components/spinner/spinner';
 import { VisuallyHidden } from '@/shared/components/visually-hidden/visually-hidden';
 import { Search, X } from '@/shared/icons/icons';
 import { geocodingFailure } from './geocoding-failure';
-import { SEARCH_DEBOUNCE_MS, type PlaceSearchProps } from './place-search';
+import { SEARCH_DEBOUNCE_MS, SUBMIT_DEBOUNCE_MS, type PlaceSearchProps } from './place-search';
 import { useDebouncedValue } from './use-debounced-value';
 import { useGeocodingFailureMessage } from './use-geocoding-failure-message';
 import styles from './place-search.module.css';
@@ -43,7 +43,8 @@ export interface PlaceSearchComboboxProps extends Omit<PlaceSearchProps, 'defaul
 
 /**
  * Place search combobox (E42), loaded by `PlaceSearch` on first focus.
- * Searches 300 ms after typing stops once the text has 3 characters, aborts superseded requests, keeps the previous
+ * Searches 300 ms after typing stops (600 ms when typing sends `submit`) once
+ * the text has 3 characters, aborts superseded requests, keeps the previous
  * suggestions while the next ones load, and sends the text as a `submit`
  * search on Enter. Busy, unavailable, empty and short-text states are
  * explained under the field (never as a toast).
@@ -78,7 +79,10 @@ export function PlaceSearchCombobox({
   });
   useLayoutEffect(() => restoreFocus(), []);
   const [submitted, setSubmitted] = useState<string | null>(null);
-  const debounced = useDebouncedValue(text, SEARCH_DEBOUNCE_MS);
+  const debounced = useDebouncedValue(
+    text,
+    intent === 'submit' ? SUBMIT_DEBOUNCE_MS : SEARCH_DEBOUNCE_MS,
+  );
 
   const typed = normaliseSearchText(text);
   const submitting = submitted !== null && submitted === typed;

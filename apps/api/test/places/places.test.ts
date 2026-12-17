@@ -372,6 +372,70 @@ describe('GET /places/{placeId} (E44)', () => {
   });
 });
 
+/** Holds every search whose text starts with "hold" until it is cancelled. */
+class HoldingGeocoder extends FakeGeocoder {
+  readonly held: string[] = [];
+
+  override search(query: SearchQuery, signal?: AbortSignal): Promise<PlaceResult[]> {
+    if (!query.text.startsWith('hold')) {
+      return super.search(query);
+    }
+    this.held.push(query.text);
+    return new Promise((_, reject) => {
+      signal?.addEventListener('abort', () => reject(signal.reason as Error));
+    });
+  }
+}
+
+describe('a newer search from the same viewer', () => {
+  let holding: TestApp;
+  let geocoder: HoldingGeocoder;
+
+  beforeAll(async () => {
+    geocoder = new HoldingGeocoder();
+    holding = await buildTestApp({ geocoding: geocoder });
+  });
+
+  afterAll(async () => {
+    await holding.close();
+  });
+
+  async function heldOnce(text: string): Promise<void> {
+    await expect.poll(() => geocoder.held.includes(text)).toBe(true);
+  }
+
+  it('cancels_the_pending_one_with_503_geocoding_busy', async () => {
+    const user = await createUser(holding);
+    const pending = search(user.agent, { q: 'hold Lisb' }).then((response) => response);
+    await heldOnce('hold Lisb');
+
+    const newer = await search(user.agent, { q: 'Torre de Belém' });
+    const cancelled = await pending;
+
+    expect(newer.status).toBe(200);
+    expect(cancelled.status).toBe(503);
+    expect(problemOf(cancelled).code).toBe('geocoding_busy');
+    expect(cancelled.headers['retry-after']).toBe('1');
+  });
+
+  it('leaves_another_viewers_search_alone', async () => {
+    const [first, second] = [await createUser(holding), await createUser(holding)];
+    let settled = false;
+    const pending = search(first.agent, { q: 'hold Porto' }).then((response) => {
+      settled = true;
+      return response;
+    });
+    await heldOnce('hold Porto');
+
+    expect((await search(second.agent, { q: 'Torre de Belém' })).status).toBe(200);
+    expect(settled).toBe(false);
+
+    // The first viewer's next search releases the held one.
+    expect((await search(first.agent, { q: 'Torre de Belém' })).status).toBe(200);
+    expect((await pending).status).toBe(503);
+  });
+});
+
 describe.each<[ProviderErrorKind, string, string | undefined]>([
   ['rate_limited', 'geocoding_busy', '1'],
   ['quota_exhausted', 'geocoding_quota_exhausted', '3600'],

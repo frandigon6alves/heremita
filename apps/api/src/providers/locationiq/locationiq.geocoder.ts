@@ -63,6 +63,7 @@ export class LocationiqGeocoder implements GeocodingProvider, PlaceLookup {
       () => this.fetchPlaces(url, query.intent === 'autocomplete' && text !== '', signal),
       (places) =>
         places.length === 0 ? CACHE_TTL_MS.locationiqSearchEmpty : CACHE_TTL_MS.locationiqSearch,
+      signal,
     );
   }
 
@@ -73,6 +74,7 @@ export class LocationiqGeocoder implements GeocodingProvider, PlaceLookup {
       placesSchema,
       () => this.fetchPlaces(url, false, signal),
       () => CACHE_TTL_MS.locationiqReverse,
+      signal,
     );
   }
 
@@ -88,6 +90,7 @@ export class LocationiqGeocoder implements GeocodingProvider, PlaceLookup {
           placesSchema,
           () => this.fetchPlaces(url, false, signal),
           () => CACHE_TTL_MS.locationiqLookup,
+          signal,
         ),
       ),
     );

@@ -48,21 +48,24 @@ export function mergeResults(
 
 /**
  * Searches the primary geocoder, then the fallback when `needsFallback` says so.
- * A failing fallback leaves the primary results as they were.
+ * A failing fallback leaves the primary results as they were; a cancelled
+ * search (`signal`) fails as a whole.
  */
 export async function searchWithFallback(
   primary: Pick<GeocodingProvider, 'search'>,
   fallback: PlaceSearcher | null,
   query: SearchQuery,
   logger: Pick<Logger, 'warn'> = new Logger('PlaceSearch'),
+  signal?: AbortSignal,
 ): Promise<PlaceResult[]> {
-  const places = await primary.search(query);
+  const places = await primary.search(query, signal);
   if (!fallback || !needsFallback(query, places)) {
     return places;
   }
   try {
-    return mergeResults(await fallback.search(query), places, query.limit);
+    return mergeResults(await fallback.search(query, signal), places, query.limit);
   } catch (error) {
+    signal?.throwIfAborted();
     if (!(error instanceof ProviderError)) {
       throw error;
     }

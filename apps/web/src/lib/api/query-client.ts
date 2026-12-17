@@ -1,16 +1,28 @@
 import { MutationCache, QueryCache, QueryClient, type QueryKey } from '@tanstack/react-query';
 import { loginRedirectFor } from '@/lib/routes';
-import { isNetworkError } from './failure';
+import { hasCode, isNetworkError } from './failure';
 import { isUnauthenticated } from './problem';
 import { VIEWER_QUERY_KEY } from './viewer-key';
 
+/** Longest `Retry-After` a query waits out on its own before showing the error. */
+const MAX_RETRY_AFTER_MS = 5_000;
+
 /**
- * Queries are retried at most once, and only when the network failed: an HTTP
- * error or a body that breaks the contract would fail the same way again.
- * `failureCount` is 0 on the first failure.
+ * Queries are retried at most once, and only when another try can succeed:
+ * the network failed, or place search was busy (the API's token wait for the
+ * geocoder ran out). Any other HTTP error or a body that breaks the contract
+ * would fail the same way again. `failureCount` is 0 on the first failure.
  */
 export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
-  return failureCount < 1 && isNetworkError(error);
+  return failureCount < 1 && (isNetworkError(error) || hasCode(error, 'geocoding_busy'));
+}
+
+/** Waits out a busy answer's `Retry-After` (≤ 5 s); TanStack's own backoff otherwise. */
+export function queryRetryDelay(failureCount: number, error: unknown): number {
+  if (hasCode(error, 'geocoding_busy') && error.retryAfterSeconds !== null) {
+    return Math.min(error.retryAfterSeconds * 1000, MAX_RETRY_AFTER_MS);
+  }
+  return Math.min(1000 * 2 ** failureCount, 30_000);
 }
 
 /** The page the browser is on, as the 401 handler needs it. */
@@ -59,7 +71,7 @@ export function makeQueryClient(navigation?: Navigation): QueryClient {
     mutationCache: new MutationCache({ onError: (error) => handleError(error) }),
     defaultOptions: {
       // Above zero so that data rendered a moment ago is not refetched at once.
-      queries: { staleTime: 30_000, retry: shouldRetryQuery },
+      queries: { staleTime: 30_000, retry: shouldRetryQuery, retryDelay: queryRetryDelay },
       // A retried mutation could apply twice.
       mutations: { retry: false },
     },

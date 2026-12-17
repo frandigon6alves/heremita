@@ -13,6 +13,13 @@ import styles from './place-search.module.css';
 /** Typing pauses this long before a search is sent. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
+/**
+ * Pause before a `submit` search sent while typing (the destination field).
+ * Submit searches queue for the geocoder's tokens instead of failing fast, so
+ * each prefix of a slowly typed name would push the last one past the wait.
+ */
+export const SUBMIT_DEBOUNCE_MS = 600;
+
 export interface PlaceSearchProps {
   /** A result was chosen (click, tap, or Enter on the highlighted option). */
   onSelect: (place: PlaceResult) => void;

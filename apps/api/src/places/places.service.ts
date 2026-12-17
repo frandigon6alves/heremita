@@ -28,8 +28,15 @@ import { SEARCH_FALLBACK, searchWithFallback, type PlaceSearcher } from './searc
 type SearchInput = EndpointInput<typeof endpoints.searchPlaces>['query'];
 type ReverseInput = EndpointInput<typeof endpoints.reversePlaces>['query'];
 
-/** Seconds a client waits before searching again when Photon's token bucket is empty. */
+/** Seconds a client waits before searching again when the geocoder's token bucket is empty. */
 const BUSY_RETRY_AFTER_SECONDS = 1;
+
+/** Why a viewer's search was cancelled: the same viewer sent a newer one. */
+function supersededSearch(provider: string): ProviderError {
+  return new ProviderError(provider, 'rate_limited', 'superseded by a newer search', {
+    retryAfterSeconds: BUSY_RETRY_AFTER_SECONDS,
+  });
+}
 
 interface EnrichmentRow {
   key: string;
@@ -69,6 +76,13 @@ export function geocodingProblem(error: ProviderError, logger: Pick<Logger, 'war
 @Injectable()
 export class PlacesService {
   private readonly logger = new Logger(PlacesService.name);
+  /**
+   * Each viewer's search still running. A newer search from the same viewer
+   * cancels it, so a name typed letter by letter does not queue every prefix
+   * for the geocoder's tokens ahead of the text the viewer is waiting for.
+   */
+  // SHORTCUT(owner): pending searches live in API process memory — ceiling: one API instance; upgrade: with the outbound token buckets (same move)
+  private readonly pendingSearches = new Map<string, AbortController>();
 
   constructor(
     @Inject(GEOCODING_PROVIDER) private readonly geocoder: GeocodingProvider,
@@ -78,25 +92,35 @@ export class PlacesService {
     private readonly prisma: PrismaService,
   ) {}
 
-  /** E42. */
+  /** E42. A newer search from the same viewer answers this one `geocoding_busy`. */
   async search(query: SearchInput, viewerId: string): Promise<PlaceResults> {
-    const places = await this.geocoding(() =>
-      searchWithFallback(
-        this.geocoder,
-        this.fallback,
-        {
-          text: query.q,
-          locale: query.locale,
-          intent: query.intent,
-          ...(query.near && { bias: { center: query.near, zoom: query.zoom } }),
-          ...(query.within && { within: query.within }),
-          ...(query.categories && { categories: query.categories }),
-          limit: query.limit,
-        },
-        this.logger,
-      ),
-    );
-    return this.serve(places, viewerId);
+    const controller = new AbortController();
+    this.pendingSearches.get(viewerId)?.abort(supersededSearch(this.geocoder.id));
+    this.pendingSearches.set(viewerId, controller);
+    try {
+      const places = await this.geocoding(() =>
+        searchWithFallback(
+          this.geocoder,
+          this.fallback,
+          {
+            text: query.q,
+            locale: query.locale,
+            intent: query.intent,
+            ...(query.near && { bias: { center: query.near, zoom: query.zoom } }),
+            ...(query.within && { within: query.within }),
+            ...(query.categories && { categories: query.categories }),
+            limit: query.limit,
+          },
+          this.logger,
+          controller.signal,
+        ),
+      );
+      return await this.serve(places, viewerId);
+    } finally {
+      if (this.pendingSearches.get(viewerId) === controller) {
+        this.pendingSearches.delete(viewerId);
+      }
+    }
   }
 
   /** E43: nearest first, within `REVERSE_RADIUS_KM`. */

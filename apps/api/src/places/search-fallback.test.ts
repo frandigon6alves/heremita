@@ -130,4 +130,28 @@ describe('searchWithFallback', () => {
       searchWithFallback(failing, new FallbackDouble([]), query({ text: 'Munique' })),
     ).rejects.toMatchObject({ kind: 'timeout' });
   });
+
+  it('fails_as_a_whole_when_cancelled_during_the_fallback', async () => {
+    const controller = new AbortController();
+    const superseded = new ProviderError('locationiq', 'rate_limited', 'superseded');
+    const cancelling: PlaceSearcher = {
+      id: 'nominatim',
+      search: () => {
+        controller.abort(superseded);
+        return Promise.reject(new ProviderError('nominatim', 'rate_limited', 'aborted'));
+      },
+    };
+    const warnings = new WarningRecorder();
+
+    await expect(
+      searchWithFallback(
+        gazetteer,
+        cancelling,
+        query({ text: 'Munique' }),
+        warnings,
+        controller.signal,
+      ),
+    ).rejects.toBe(superseded);
+    expect(warnings.warnings).toEqual([]);
+  });
 });

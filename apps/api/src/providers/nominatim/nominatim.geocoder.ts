@@ -53,6 +53,7 @@ export class NominatimGeocoder implements PlaceLookup, Pick<GeocodingProvider, '
       placesSchema,
       () => this.fetchPlaces(url, signal),
       () => CACHE_TTL_MS.nominatimSearch,
+      signal,
     );
   }
 
@@ -66,6 +67,7 @@ export class NominatimGeocoder implements PlaceLookup, Pick<GeocodingProvider, '
       placesSchema,
       () => this.fetchPlaces(url, signal),
       () => CACHE_TTL_MS.nominatimLookup,
+      signal,
     );
   }
 

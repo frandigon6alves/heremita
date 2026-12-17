@@ -3,13 +3,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiProblemError, HttpError } from './problem';
 import {
   makeQueryClient,
+  queryRetryDelay,
   shouldRetryQuery,
   unauthenticatedRedirect,
   type CurrentLocation,
 } from './query-client';
 import { queryKeys } from './query-keys';
 
-function problemError(status: number, code: string): ApiProblemError {
+function problemError(
+  status: number,
+  code: string,
+  retryAfterSeconds: number | null = null,
+): ApiProblemError {
   const problem: ProblemDetails = {
     type: `urn:heremita:problem:${code}`,
     title: code,
@@ -18,7 +23,7 @@ function problemError(status: number, code: string): ApiProblemError {
     instance: '/api/v1/x',
     code,
   };
-  return new ApiProblemError(problem);
+  return new ApiProblemError(problem, null, retryAfterSeconds);
 }
 
 const unauthenticated = problemError(401, 'unauthenticated');
@@ -34,7 +39,30 @@ describe('shouldRetryQuery', () => {
 
   it('never_retries_an_http_error', () => {
     expect(shouldRetryQuery(0, problemError(503, 'database_unavailable'))).toBe(false);
+    expect(shouldRetryQuery(0, problemError(503, 'geocoding_quota_exhausted', 3600))).toBe(false);
     expect(shouldRetryQuery(0, new HttpError(502))).toBe(false);
+  });
+
+  it('retries_busy_place_search_once', () => {
+    const busy = problemError(503, 'geocoding_busy', 1);
+
+    expect(shouldRetryQuery(0, busy)).toBe(true);
+    expect(shouldRetryQuery(1, busy)).toBe(false);
+  });
+});
+
+describe('queryRetryDelay', () => {
+  it('waits_out_a_busy_answers_retry_after', () => {
+    expect(queryRetryDelay(0, problemError(503, 'geocoding_busy', 2))).toBe(2000);
+  });
+
+  it('caps_a_long_retry_after_at_five_seconds', () => {
+    expect(queryRetryDelay(0, problemError(503, 'geocoding_busy', 60))).toBe(5000);
+  });
+
+  it('backs_off_exponentially_otherwise', () => {
+    expect(queryRetryDelay(0, new TypeError('fetch failed'))).toBe(1000);
+    expect(queryRetryDelay(0, problemError(503, 'geocoding_busy'))).toBe(1000);
   });
 });
 
