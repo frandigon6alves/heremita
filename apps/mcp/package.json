@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@heremita/shared": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "catalog:"
   },
   "devDependencies": {
